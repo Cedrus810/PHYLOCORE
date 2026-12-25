@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ cmake make
+
+      - name: Build PHYLIP 3.697 reference programs
+        run: |
+          set -euo pipefail
+          curl -fsSL -o phylip-upstream.tar.gz \
+            https://phylipweb.github.io/phylip/download/phylip-3.697.tar.gz
+          echo "9a26d8b08b8afea7f708509ef41df484003101eaf4beceb5cf7851eb940510c1  phylip-upstream.tar.gz" \
+            | sha256sum -c -
+          mkdir -p upstream
+          tar -xzf phylip-upstream.tar.gz -C upstream --strip-components=1
+          make -C upstream/src -f Makefile.unx -j2 CC=gcc CFLAGS='-O2 -DUNX -fcommon' \
+            dnadist protdist neighbor fitch kitsch seqboot consense treedist \
+            contml contrast gendist
+          mkdir -p upstream/exe
+          install -m 755 upstream/src/{dnadist,protdist,neighbor,fitch,kitsch,seqboot,consense,treedist,contml,contrast,gendist} upstream/exe/
+
+      - name: Configure Release
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+            -DPHYLOCORE_STATIC_LINK=ON -DPHYLOCORE_BUILD_TESTS=ON \
+            -DPHYLOCORE_BUILD_BENCHMARKS=ON -DPHYLOCORE_BUILD_EXAMPLES=ON
+
+      - name: Build Release
+        run: cmake --build build -j2
+
+      - name: Test Release
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Verify static CLI
+        run: |
+          file build/phylocore | grep -q 'statically linked'
+          if ldd build/phylocore > /tmp/phylocore-ldd.log 2>&1; then
+            cat /tmp/phylocore-ldd.log
+            echo 'expected a static executable' >&2
+            exit 1
+          fi
+          ./build/phylocore --version
+
+      - name: Verify install and public API
+        run: |
+          prefix="$RUNNER_TEMP/phylocore-install"
+          cmake --install build --prefix "$prefix"
+          cat > "$prefix/api_smoke.cpp" <<'EOF'
+          #include <phylocore/phylocore.hpp>
+          #include <iostream>
+          int main() {
+            auto taxa = phylocore::TaxonTable::from_labels({"a", "b"});
+            std::cout << phylocore::kVersion << ' ' << taxa.size() << '\n';
+            return taxa.size() == 2 ? 0 : 1;
+          }
+          EOF
+          c++ -std=c++20 -I"$prefix/include" "$prefix/api_smoke.cpp" \
+            -L"$prefix/lib" -lphylocore_core -o "$prefix/api_smoke"
+          "$prefix/api_smoke"
+
+  sanitizer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ cmake make
+
+      - name: Configure Sanitizer
+        run: |
+          cmake -S . -B build-sanitize -DCMAKE_BUILD_TYPE=Debug \
+            -DPHYLOCORE_STATIC_LINK=OFF -DPHYLOCORE_BUILD_TESTS=ON \
+            -DPHYLOCORE_BUILD_BENCHMARKS=OFF \
+            -DCMAKE_CXX_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer' \
+            -DCMAKE_EXE_LINKER_FLAGS='-fsanitize=address,undefined'
+
+      - name: Build Sanitizer
+        run: cmake --build build-sanitize -j2
+
+      - name: Test Sanitizer
+        run: ctest --test-dir build-sanitize --output-on-failure

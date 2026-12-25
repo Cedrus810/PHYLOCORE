@@ -1,0 +1,17 @@
+#pragma once
+
+#include <string_view>
+
+#define PHYLOCORE_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
+#define PHYLOCORE_VERSION_MINOR @PROJECT_VERSION_MINOR@
+#define PHYLOCORE_VERSION_PATCH @PROJECT_VERSION_PATCH@
+#define PHYLOCORE_VERSION "@PROJECT_VERSION@"
+
+namespace phylocore {
+
+inline constexpr int kVersionMajor = PHYLOCORE_VERSION_MAJOR;
+inline constexpr int kVersionMinor = PHYLOCORE_VERSION_MINOR;
+inline constexpr int kVersionPatch = PHYLOCORE_VERSION_PATCH;
+inline constexpr std::string_view kVersion = PHYLOCORE_VERSION;
+
+}  // namespace phylocore

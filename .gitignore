@@ -1,0 +1,79 @@
+# Build directories
+build/
+build-*/
+/out/
+runs/
+*.egg-info/
+
+# Generated CLI output
+/result/
+/distances.txt
+/tree.nwk
+/consensus.nwk
+
+# PHYLIP reference archive and extracted build tree
+/upstream/
+/phylip-upstream.tar.gz
+
+# Agent, draft, and local instruction files
+.compact_summaries/
+.commit_drafts/
+.claude/
+.zcode/
+CLAUDE.md
+**/CLAUDE.md
+STATE.md
+*.bak_*
+
+# Caches and local tool environments
+.pytest_cache/
+.hypothesis/
+__pycache__/
+*.pyc
+.venv/
+.cache/
+compile_commands.json
+
+# Archives, binaries, logs, traces, and temporary artifacts
+*.pjrt
+*.mlir
+*.mlir.first
+*.pt2
+*.model
+*.chk
+*.chk.bak
+*.dcd
+*.pb
+*.pbtxt
+*.pkl
+*.npy
+*.npz
+*.tar
+*.tar.gz
+*.cubin
+*.so
+*.a
+*.o
+*.o[0-9]*
+*.err
+*.stderr
+*.stdout
+*.log
+*.out
+*.console
+*.pstats
+*.nsys-rep
+*.sqlite
+*.debug_options
+*.tmp
+*.bak
+*.before*
+pids*.txt
+launch.txt
+
+# Editor and OS files
+.DS_Store
+*.swp
+*~
+.vscode/
+.idea/
