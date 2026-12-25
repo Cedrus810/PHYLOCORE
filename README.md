@@ -279,4 +279,8 @@ research support program of [StepFun](https://www.stepfun.com/) (阶跃星辰).
 
 ## License
 
-PHYLOCORE is distributed under the [BSD 2-Clause License](LICENSE).
+PHYLOCORE is distributed under the [MIT License](LICENSE).
+Precomputed JTT and DCMut/PAM spectral parameters in `src/protein_models.cpp`
+originate from PHYLIP 3.697 (BSD-2-Clause); see
+[docs/upstream/PROTEIN_MODELS.md](docs/upstream/PROTEIN_MODELS.md) for
+provenance and notice details.
